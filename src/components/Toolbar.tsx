@@ -17,7 +17,8 @@ import {
   ArrowDown,
   Save,
   FolderOpen,
-  Plus
+  Plus,
+  Home
 } from 'lucide-react';
 import { NOTE_LABELS, SongMetadata, OcarinaNote, NoteDuration } from '../types';
 
@@ -39,6 +40,7 @@ interface ToolbarProps {
   onSaveToLibrary: () => void;
   onOpenLibrary: () => void;
   onNewScore: () => void;
+  onGoToHome: () => void;
   saveFeedback: string | null;
 }
 
@@ -60,6 +62,7 @@ export const Toolbar: React.FC<ToolbarProps> = ({
   onSaveToLibrary,
   onOpenLibrary,
   onNewScore,
+  onGoToHome,
   saveFeedback,
 }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -174,12 +177,22 @@ export const Toolbar: React.FC<ToolbarProps> = ({
     <div className="bg-white dark:bg-stone-900 p-5 md:p-6 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xl space-y-5 sticky top-6">
       {/* Header & Global Controls */}
       <div className="flex justify-between items-center pb-3 border-b border-stone-100 dark:border-stone-800">
-        <div>
-          <h2 className="font-serif-music text-2xl font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-2">
-            <Music className="w-5 h-5 text-orange-600 dark:text-orange-500" />
-            Studio Pro
-          </h2>
-          <p className="text-[11px] text-stone-500 dark:text-stone-400 font-medium">6-Hole Pendant Tab Editor</p>
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={onGoToHome}
+            title="Return to Main Menu / Home"
+            className="px-3 py-1.5 rounded-xl bg-orange-50 dark:bg-orange-950/40 hover:bg-orange-100 dark:hover:bg-orange-900/60 text-orange-700 dark:text-orange-300 font-bold text-xs flex items-center gap-1.5 transition border border-orange-200/60 dark:border-orange-800/60"
+          >
+            <Home className="w-3.5 h-3.5" />
+            <span>Home</span>
+          </button>
+          <div>
+            <h2 className="font-serif-music text-xl font-bold tracking-tight text-stone-900 dark:text-stone-100 flex items-center gap-1.5">
+              <Music className="w-4 h-4 text-orange-600 dark:text-orange-500" />
+              Tab Builder
+            </h2>
+            <p className="text-[11px] text-stone-500 dark:text-stone-400 font-medium">6-Hole Pendant Tab Editor</p>
+          </div>
         </div>
         <div className="flex items-center gap-1">
           <button

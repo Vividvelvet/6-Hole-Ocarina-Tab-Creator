@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect } from 'react';
 import * as Tone from 'tone';
 import { SongMetadata, OcarinaNote } from './types';
 import { Toolbar } from './components/Toolbar';
 import { SheetCanvas } from './components/SheetCanvas';
 import { FingeringGuide } from './components/FingeringGuide';
 import { SavedSongsModal } from './components/SavedSongsModal';
+import { HomePage } from './components/HomePage';
+import { FingeringPageView } from './components/FingeringPageView';
 import { 
   getSavedSongs, 
   saveSongToLibrary, 
@@ -15,10 +17,13 @@ import {
 } from './utils/storage';
 import { sound } from './utils/sound';
 
+type ActiveView = 'home' | 'builder' | 'fingering';
+
 export default function App() {
+  const [currentView, setCurrentView] = useState<ActiveView>('home');
   const [song, setSong] = useState<OcarinaNote[]>([]);
   const [meta, setMeta] = useState<SongMetadata>({
-    title: '',
+    title: 'Untitled Melody',
     composer: '',
     year: '2024',
     bpm: 120,
@@ -47,22 +52,10 @@ export default function App() {
       setSong(draft.song);
       setMeta(draft.meta);
     } else if (library.length > 0) {
-      // Load the most recently modified song
       const latest = library[0];
       setSong(latest.song);
       setMeta(latest.meta);
       setActiveSongId(latest.id);
-    } else {
-      // Initial clean start
-      setMeta({
-        title: 'Untitled Melody',
-        composer: '',
-        year: '2024',
-        bpm: 120,
-        cols: 8,
-        tabScale: 85,
-      });
-      setSong([]);
     }
 
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -72,7 +65,9 @@ export default function App() {
 
   // Save active work draft automatically
   useEffect(() => {
-    saveCurrentDraft(meta, song);
+    if (song.length > 0) {
+      saveCurrentDraft(meta, song);
+    }
   }, [meta, song]);
 
   const handleSaveToLibrary = () => {
@@ -87,6 +82,7 @@ export default function App() {
     setActiveSongId(entry.id);
     setMeta(entry.meta);
     setSong(entry.song);
+    setCurrentView('builder');
   };
 
   const handleDeleteFromLibrary = (id: string) => {
@@ -166,68 +162,100 @@ export default function App() {
 
   return (
     <div className={isDark ? 'dark' : ''}>
-      <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 p-4 lg:p-8 transition-colors duration-300">
-        <div className="max-w-[1500px] mx-auto grid lg:grid-cols-12 gap-8 items-start">
-          
-          {/* Left Sidebar Toolbar */}
-          <div className="lg:col-span-3 no-print">
-            <Toolbar
-              meta={meta}
-              setMeta={setMeta}
-              song={song}
-              setSong={setSong}
-              isPlaying={playingIdx !== -1}
-              onTogglePlay={togglePlayback}
-              isDark={isDark}
-              setIsDark={setIsDark}
-              isMuted={isMuted}
-              setIsMuted={setIsMuted}
-              showLyrics={showLyrics}
-              setShowLyrics={setShowLyrics}
-              onOpenGuide={() => setIsGuideOpen(true)}
-              onAddNote={handleAddNote}
-              onSaveToLibrary={handleSaveToLibrary}
-              onOpenLibrary={() => setIsLibraryOpen(true)}
-              onNewScore={handleNewScore}
-              saveFeedback={saveFeedback}
-            />
-          </div>
+      {currentView === 'home' && (
+        <HomePage
+          onSelectView={(view) => setCurrentView(view)}
+          savedCount={savedSongs.length}
+          onOpenLibrary={() => setIsLibraryOpen(true)}
+          isDark={isDark}
+          setIsDark={setIsDark}
+        />
+      )}
 
-          {/* Right Sheet Canvas */}
-          <div className="lg:col-span-9">
-            <SheetCanvas
-              song={song}
-              setSong={setSong}
-              meta={meta}
-              setMeta={setMeta}
-              playingIdx={playingIdx}
-              showLyrics={showLyrics}
-              onAddNote={handleAddNote}
-              onOpenGuide={() => setIsGuideOpen(true)}
-            />
-          </div>
-        </div>
-
-        {/* Fingering Reference Chart Modal */}
-        <FingeringGuide
-          isOpen={isGuideOpen}
-          onClose={() => setIsGuideOpen(false)}
-          onSelectNote={(midi) => {
-            handleAddNote(midi);
+      {currentView === 'fingering' && (
+        <FingeringPageView
+          onBackToHome={() => setCurrentView('home')}
+          onGoToBuilder={(midi) => {
+            if (midi !== undefined) {
+              handleAddNote(midi);
+            }
+            setCurrentView('builder');
           }}
+          isDark={isDark}
+          setIsDark={setIsDark}
+          isMuted={isMuted}
+          setIsMuted={setIsMuted}
         />
+      )}
 
-        {/* Saved Songs Library Modal */}
-        <SavedSongsModal
-          isOpen={isLibraryOpen}
-          onClose={() => setIsLibraryOpen(false)}
-          savedSongs={savedSongs}
-          currentSongId={activeSongId}
-          onLoadSong={handleLoadFromLibrary}
-          onDeleteSong={handleDeleteFromLibrary}
-          onNewSong={handleNewScore}
-        />
-      </div>
+      {currentView === 'builder' && (
+        <div className="min-h-screen bg-stone-50 dark:bg-stone-950 text-stone-900 dark:text-stone-100 p-4 lg:p-8 transition-colors duration-300">
+          <div className="max-w-[1500px] mx-auto grid lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left Sidebar Toolbar */}
+            <div className="lg:col-span-3 no-print">
+              <Toolbar
+                meta={meta}
+                setMeta={setMeta}
+                song={song}
+                setSong={setSong}
+                isPlaying={playingIdx !== -1}
+                onTogglePlay={togglePlayback}
+                isDark={isDark}
+                setIsDark={setIsDark}
+                isMuted={isMuted}
+                setIsMuted={setIsMuted}
+                showLyrics={showLyrics}
+                setShowLyrics={setShowLyrics}
+                onOpenGuide={() => setIsGuideOpen(true)}
+                onAddNote={handleAddNote}
+                onSaveToLibrary={handleSaveToLibrary}
+                onOpenLibrary={() => setIsLibraryOpen(true)}
+                onNewScore={handleNewScore}
+                onGoToHome={() => setCurrentView('home')}
+                saveFeedback={saveFeedback}
+              />
+            </div>
+
+            {/* Right Sheet Canvas */}
+            <div className="lg:col-span-9">
+              <SheetCanvas
+                song={song}
+                setSong={setSong}
+                meta={meta}
+                setMeta={setMeta}
+                playingIdx={playingIdx}
+                showLyrics={showLyrics}
+                onAddNote={handleAddNote}
+                onOpenGuide={() => setIsGuideOpen(true)}
+              />
+            </div>
+          </div>
+
+          {/* Fingering Reference Chart Modal */}
+          <FingeringGuide
+            isOpen={isGuideOpen}
+            onClose={() => setIsGuideOpen(false)}
+            onSelectNote={(midi) => {
+              handleAddNote(midi);
+            }}
+          />
+        </div>
+      )}
+
+      {/* Saved Songs Library Modal */}
+      <SavedSongsModal
+        isOpen={isLibraryOpen}
+        onClose={() => setIsLibraryOpen(false)}
+        savedSongs={savedSongs}
+        currentSongId={activeSongId}
+        onLoadSong={handleLoadFromLibrary}
+        onDeleteSong={handleDeleteFromLibrary}
+        onNewSong={() => {
+          handleNewScore();
+          setCurrentView('builder');
+        }}
+      />
     </div>
   );
 }
