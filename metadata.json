@@ -1,0 +1,6 @@
+{
+  "name": "Ocarina Studio Pro",
+  "description": "Interactive 6-hole ocarina tablature and sheet music creator, synthesizer player, and MIDI importer.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
