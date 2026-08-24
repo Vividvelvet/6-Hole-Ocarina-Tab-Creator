@@ -1,3 +1,5 @@
+PROJECT IS IN ACTIVE DEVELOPMENT AND IS COMPLETELY VIBE CODED. iT WORKS BUT STILL A MESSY UI
+
 # Ocarina Studio Pro
 
 An interactive 6-hole pendant ocarina tablature creator, sheet music editor, and synthesizer application built with modern web technologies.
